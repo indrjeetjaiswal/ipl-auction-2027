@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | TATA IPL Auction 2027</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0b1838;
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+        }
+        .top-nav {
+            background-color: #060f26;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 0;
+            position: sticky; top: 0; z-index: 1020;
+        }
+        .menu-btn {
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+            color: #fff; font-size: 1.25rem; line-height: 1;
+            padding: 6px 12px; border-radius: 8px; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .menu-btn:hover { background: rgba(255,255,255,0.14); }
+        .sub-tabs a {
+            color: #94a3b8; text-decoration: none; font-weight: 600;
+            padding: 7px 14px; border-radius: 8px; transition: all 0.2s;
+        }
+        .sub-tabs a:hover { color: #fff; background: rgba(255,255,255,0.06); }
+        .sub-tabs a.active { color: #fff; background: #2563eb; }
+        .stat-pill {
+            background: #102046; border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; padding: 14px 18px;
+        }
+        .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; }
+        .stat-value { font-size: 1.35rem; font-weight: 800; color: #fff; }
+        .team-box {
+            border-radius: 16px; padding: 20px; color: white;
+            text-decoration: none; display: block;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .team-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+            color: white;
+        }
+        .team-code { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; }
+        .team-meta { font-size: 0.78rem; opacity: 0.85; }
+        .news-card {
+            background: #102046; border-radius: 14px; padding: 18px 20px;
+            border: 1px solid rgba(255,255,255,0.08); height: 100%;
+            text-decoration: none; color: #f1f5f9; display: flex;
+            flex-direction: column; justify-content: space-between;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+        .news-card:hover { transform: translateY(-3px); border-color: #38bdf8; color: #fff; }
+        .live-dot {
+            display: inline-block; width: 8px; height: 8px;
+            background: #ef4444; border-radius: 50%; margin-right: 6px;
+            box-shadow: 0 0 8px #ef4444;
+        }
+        .offcanvas { background-color: #060f26; color: #f1f5f9; border-right: 1px solid rgba(255,255,255,0.1); }
+        .drawer-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px; border-radius: 10px; color: #cbd5e1;
+            text-decoration: none; font-weight: 600; margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+        .drawer-link:hover, .drawer-link.active { background: #1d4ed8; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT SLIDE-OUT NAVIGATION MENU -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="sideMenu" style="width: 270px;">
+        <div class="offcanvas-header border-bottom border-light border-opacity-10">
+            <h5 class="offcanvas-title fw-bold">🏏 IPL Auction Hub</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-uppercase small text-secondary fw-bold px-3 mb-2">Navigation</div>
+                <a th:href="@{/overview}" class="drawer-link active">🏠 Home / Overview</a>
+                <a th:href="@{/(view='teams', team='RR')}" class="drawer-link">🛡️ All Teams Squads</a>
+                <a th:href="@{/(view='sold')}" class="drawer-link">💰 Sold Players</a>
+                <a th:href="@{/(view='unsold')}" class="drawer-link">📋 Unsold Pool</a>
+                <a th:href="@{/add(team='MI')}" class="drawer-link">➕ Add Player / Team</a>
+                <hr class="border-light border-opacity-10 my-3">
+                <div class="text-uppercase small text-secondary fw-bold px-3 mb-2">Quick Jump</div>
+                <a href="#teams-section" class="drawer-link" onclick="jumpToSection(event, 'teams-section')">📊 Franchise Cards</a>
+                <a href="#live-news-section" class="drawer-link" onclick="jumpToSection(event, 'live-news-section')">📰 Live Sports News</a>
+            </div>
+            <div class="small text-secondary px-3 pt-3 border-top border-light border-opacity-10">
+                Auto-updating live cricket feed enabled.
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP NAVBAR -->
+    <div class="top-nav">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <button class="menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideMenu" title="Open Menu">⋮</button>
+                <a th:href="@{/overview}" class="fw-bold fs-5 text-white text-decoration-none">🏏 TATA IPL Auction 2027</a>
+                <div class="sub-tabs d-none d-md-flex gap-1">
+                    <a th:href="@{/overview}" class="active">Home</a>
+                    <a th:href="@{/(view='teams', team='RR')}">Teams</a>
+                    <a th:href="@{/(view='sold')}">Sold</a>
+                    <a th:href="@{/(view='unsold')}">Unsold</a>
+                </div>
+            </div>
+            <a th:href="@{/add(team='MI')}" class="btn btn-primary btn-sm fw-bold px-3">+ Add Player / Team</a>
+        </div>
+    </div>
+
+    <div class="container py-4 pb-5">
+
+        <!-- LEAGUE SUMMARY STATS -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="stat-label">Franchises</div>
+                    <div class="stat-value" th:text="${totalTeams}">10</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="stat-label">Total Players</div>
+                    <div class="stat-value" th:text="${totalPlayers}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="stat-label">Total Spent</div>
+                    <div class="stat-value text-info" th:text="'₹' + ${totalSpentAll} + ' Cr'">₹0.00 Cr</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-pill">
+                    <div class="stat-label">Purse Remaining</div>
+                    <div class="stat-value text-success" th:text="'₹' + ${totalRemainingAll} + ' Cr'">₹1300.00 Cr</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALL TEAMS GRID -->
+        <div id="teams-section" class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">All IPL Teams</h4>
+            <small class="text-secondary">Click any team card to view full squad & purse details</small>
+        </div>
+
+        <div class="row g-3 mb-5">
+            <div class="col-lg-3 col-md-4 col-sm-6" th:each="card : ${teamCards}">
+                <a th:href="@{/(view='teams', team=${card.code})}"
+                   class="team-box"
+                   th:style="'background: ' + ${card.bg}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="team-code" th:text="${card.code}">MI</span>
+                        <span class="badge bg-light text-dark" th:text="${card.count} + ' Players'">0 Players</span>
+                    </div>
+                    <div class="fw-semibold mb-3" th:text="${card.name}">Mumbai Indians</div>
+                    <div class="d-flex justify-content-between team-meta pt-2 border-top border-light border-opacity-25">
+                        <div>
+                            <div>Spent</div>
+                            <strong th:text="'₹' + ${card.spent} + ' Cr'">₹0 Cr</strong>
+                        </div>
+                        <div class="text-end">
+                            <div>Remaining</div>
+                            <strong th:text="'₹' + ${card.remaining} + ' Cr'">₹130 Cr</strong>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- AUTO-UPDATING LIVE SPORTS & IPL NEWS -->
+        <div id="live-news-section" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h4 class="fw-bold mb-0">
+                    <span class="live-dot"></span>Latest Sports & IPL News
+                </h4>
+                <small class="text-secondary" id="newsUpdatedStatus">Auto-updates every 5 minutes • Clicking any article opens the original source</small>
+            </div>
+            <button type="button" class="btn btn-outline-info btn-sm fw-bold" id="refreshNewsBtn">↻ Refresh Now</button>
+        </div>
+
+        <div class="row g-3" id="newsContainer">
+            <div class="col-md-4" th:each="n : ${liveNews}">
+                <a th:href="${n.link}" target="_blank" rel="noopener noreferrer" class="news-card">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-info text-dark" th:text="${n.source}">Cricbuzz</span>
+                            <small class="text-secondary" th:text="${n.date}">Thu, 17 Dec</small>
+                        </div>
+                        <h6 class="fw-bold mb-3" th:text="${n.title}">Latest Cricket News Headline</h6>
+                    </div>
+                    <div class="small text-info fw-semibold">Read full article ↗</div>
+                </a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(liveNews)}" class="col-12">
+                <div class="news-card text-center py-4 text-secondary">
+                    Unable to fetch live news right now. Please check your internet connection and click Refresh Now.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function refreshLiveNews() {
+            const btn = document.getElementById('refreshNewsBtn');
+            const status = document.getElementById('newsUpdatedStatus');
+            const container = document.getElementById('newsContainer');
+            btn.disabled = true;
+            btn.textContent = 'Updating...';
+            try {
+                const res = await fetch('/api/news');
+                const articles = await res.json();
+                if (articles && articles.length > 0) {
+                    container.innerHTML = articles.map(n => `
+                        <div class="col-md-4">
+                            <a href="${n.link}" target="_blank" rel="noopener noreferrer" class="news-card">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-info text-dark">${n.source}</span>
+                                        <small class="text-secondary">${n.date}</small>
+                                    </div>
+                                    <h6 class="fw-bold mb-3">${n.title}</h6>
+                                </div>
+                                <div class="small text-info fw-semibold">Read full article ↗</div>
+                            </a>
+                        </div>
+                    `).join('');
+                    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    status.textContent = `Last updated at ${now} • Auto-updates every 5 minutes`;
+                }
+            } catch (e) {
+                console.error('News refresh failed:', e);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '↻ Refresh Now';
+            }
+        }
+        document.getElementById('refreshNewsBtn').addEventListener('click', refreshLiveNews);
+        // Auto-refresh live sports news every 5 minutes (300000 ms)
+        setInterval(refreshLiveNews, 300000);
+    </script>
+</body>
+</html>

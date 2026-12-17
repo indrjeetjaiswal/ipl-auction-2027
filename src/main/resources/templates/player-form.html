@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add / Update Player</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light container py-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 520px; border-radius: 14px; overflow: hidden;">
+        <div class="card-header text-white py-3" style="background: #004ba0;">
+            <h5 class="mb-0 fw-bold" th:text="${player.id == null} ? 'Add New Player' : 'Update Player Details'">Player Form</h5>
+        </div>
+        <div class="card-body p-4">
+            <form th:action="@{/save}" th:object="${player}" method="post">
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Team Code (e.g., MI, CSK, RCB, or custom team)</label>
+                    <input type="text" th:field="*{team}" class="form-control text-uppercase" placeholder="MI" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Player Name</label>
+                    <input type="text" th:field="*{name}" class="form-control" placeholder="e.g., Suryakumar Yadav" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select th:field="*{status}" class="form-select">
+                        <option value="Retained">Retained</option>
+                        <option value="New">New</option>
+                        <option value="Traded">Traded</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Role</label>
+                    <select th:field="*{role}" class="form-select">
+                        <option value="Batter">Batter</option>
+                        <option value="Bowler">Bowler</option>
+                        <option value="All-Rounder">All-Rounder</option>
+                        <option value="Wicketkeeper">Wicketkeeper</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Price (in ₹ Crore)</label>
+                    <input type="number" step="0.05" th:field="*{price}" class="form-control" placeholder="e.g., 16.35" required>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input type="checkbox" th:field="*{overseas}" class="form-check-input" id="overseasCheck">
+                    <label class="form-check-label" for="overseasCheck">Overseas Player (✈️)</label>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox" th:field="*{capped}" class="form-check-input" id="cappedCheck">
+                    <label class="form-check-label" for="cappedCheck">Capped Player (✓)</label>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/(team=${player.team})}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-success fw-bold px-4">Save Player</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${teamFullName} + ' | TATA IPL Auction 2027'">TATA IPL Auction 2027</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+        }
+        .top-nav {
+            background-color: #060f26;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 0;
+            position: sticky; top: 0; z-index: 1020;
+        }
+        .menu-btn {
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+            color: #fff; font-size: 1.25rem; line-height: 1;
+            padding: 6px 12px; border-radius: 8px; cursor: pointer;
+        }
+        .menu-btn:hover { background: rgba(255,255,255,0.18); }
+        .sub-tabs a {
+            color: #94a3b8; text-decoration: none; font-weight: 600;
+            padding: 7px 14px; border-radius: 8px; transition: all 0.2s;
+        }
+        .sub-tabs a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+        .sub-tabs a.active { color: #fff; background: #2563eb; }
+        .team-pill {
+            display: inline-block; padding: 6px 16px; border-radius: 999px;
+            background: #fff; color: #0f172a; font-weight: 700; font-size: 0.85rem;
+            text-decoration: none; border: 1px solid #cbd5e1; margin: 4px;
+            transition: all 0.15s;
+        }
+        .team-pill:hover { border-color: #0d47a1; color: #0d47a1; }
+        .team-pill.active { background: #0d47a1; color: #fff; border-color: #0d47a1; }
+        .team-banner {
+            border-radius: 18px; padding: 24px; color: #fff;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        }
+        .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.7px; opacity: 0.8; }
+        .stat-val { font-size: 1.35rem; font-weight: 800; }
+        .offcanvas { background-color: #060f26; color: #f1f5f9; border-right: 1px solid rgba(255,255,255,0.1); }
+        .drawer-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px; border-radius: 10px; color: #cbd5e1;
+            text-decoration: none; font-weight: 600; margin-bottom: 4px;
+        }
+        .drawer-link:hover, .drawer-link.active { background: #1d4ed8; color: #fff; }
+        .team-badge {
+            background: #0b1838; color: #fff; font-weight: 700;
+            font-size: 0.75rem; padding: 5px 10px; border-radius: 6px;
+            text-decoration: none; letter-spacing: 0.4px;
+        }
+        .team-badge:hover { background: #2563eb; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT SLIDE-OUT NAVIGATION MENU -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="sideMenu" style="width: 270px;">
+        <div class="offcanvas-header border-bottom border-light border-opacity-10">
+            <h5 class="offcanvas-title fw-bold">🏏 IPL Auction Hub</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="text-uppercase small text-secondary fw-bold px-3 mb-2">Navigation</div>
+            <a th:href="@{/overview}" class="drawer-link">🏠 Home / Overview</a>
+            <a th:href="@{/(view='teams', team=${selectedTeam})}" class="drawer-link" th:classappend="${view == 'teams'} ? 'active'">🛡️ Teams Squads</a>
+            <a th:href="@{/(view='sold')}" class="drawer-link" th:classappend="${view == 'sold'} ? 'active'">💰 Sold Players</a>
+            <a th:href="@{/(view='unsold')}" class="drawer-link" th:classappend="${view == 'unsold'} ? 'active'">📋 Unsold Pool</a>
+            <a th:href="@{/add(team=${selectedTeam})}" class="drawer-link">➕ Add Player / Team</a>
+            <hr class="border-light border-opacity-10 my-3">
+            <div class="text-uppercase small text-secondary fw-bold px-3 mb-2">Quick Jump</div>
+            <a th:href="@{/overview#teams-section}" class="drawer-link">📊 Franchise Cards</a>
+            <a th:href="@{/overview#live-news-section}" class="drawer-link">📰 Live Sports News</a>
+        </div>
+    </div>
+
+    <!-- TOP NAVBAR -->
+    <div class="top-nav">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <button class="menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideMenu" title="Open Menu">⋮</button>
+                <a th:href="@{/overview}" class="fw-bold fs-5 text-white text-decoration-none">🏏 TATA IPL Auction 2027</a>
+                <div class="sub-tabs d-none d-md-flex gap-1 ms-2">
+                    <a th:href="@{/overview}">Home</a>
+                    <a th:href="@{/(view='teams', team=${selectedTeam})}" th:classappend="${view == 'teams'} ? 'active'">Teams</a>
+                    <a th:href="@{/(view='sold')}" th:classappend="${view == 'sold'} ? 'active'">Sold</a>
+                    <a th:href="@{/(view='unsold')}" th:classappend="${view == 'unsold'} ? 'active'">Unsold</a>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/overview}" class="btn btn-outline-light btn-sm fw-bold d-md-none">🏠 Home</a>
+                <a th:href="@{/add(team=${selectedTeam})}" class="btn btn-primary btn-sm fw-bold px-3">+ Add Player</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+
+        <!-- TEAM SELECTOR PILLS -->
+        <div class="mb-3" th:if="${view == 'teams'}">
+            <a th:each="t : ${allTeams}"
+               th:href="@{/(view='teams', team=${t})}"
+               th:text="${t}"
+               class="team-pill"
+               th:classappend="${t == selectedTeam} ? 'active'">CSK</a>
+        </div>
+
+        <!-- TEAM BANNER -->
+        <div class="team-banner mb-4" th:style="'background: ' + (${view == 'teams'} ? ${teamBannerBg} : 'linear-gradient(135deg, #0f172a, #1e3a8a)')">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1" th:text="${view == 'sold'} ? 'All Sold Players' : (${view == 'unsold'} ? 'Unsold Players Pool' : ${teamFullName})">Chennai Super Kings</h2>
+                    <div class="opacity-75" th:text="'Squad Size: ' + ${totalCount} + ' Players'">Squad Size: 0 Players</div>
+                </div>
+                <div class="d-flex flex-wrap gap-4">
+                    <div>
+                        <div class="stat-label">Spent</div>
+                        <div class="stat-val" th:text="'₹' + ${spent} + ' Cr'">₹0.00 Cr</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Bought</div>
+                        <div class="stat-val" th:text="${boughtCount}">0</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Overseas</div>
+                        <div class="stat-val" th:text="${overseasCount}">0</div>
+                    </div>
+                    <div th:if="${view == 'teams'}">
+                        <div class="stat-label">Remaining</div>
+                        <div class="stat-val" th:text="'₹' + ${remaining} + ' Cr'">₹130.00 Cr</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH, ROLE FILTER & SORT BAR -->
+        <form th:action="@{/}" method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+            <input type="hidden" name="view" th:value="${view}">
+            <input type="hidden" name="team" th:value="${selectedTeam}">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" name="q" th:value="${searchQuery}" class="form-control form-control-sm" placeholder="🔍 Search player by name...">
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="role" class="form-select form-select-sm">
+                        <option value="ALL" th:selected="${roleFilter == 'ALL'}">All Roles</option>
+                        <option value="Batter" th:selected="${roleFilter == 'Batter'}">Batter</option>
+                        <option value="Bowler" th:selected="${roleFilter == 'Bowler'}">Bowler</option>
+                        <option value="All-Rounder" th:selected="${roleFilter == 'All-Rounder'}">All-Rounder</option>
+                        <option value="Wicketkeeper" th:selected="${roleFilter == 'Wicketkeeper'}">Wicketkeeper</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2" th:if="${view == 'teams'}">
+                    <select name="sort" class="form-select form-select-sm">
+                        <option value="desc" th:selected="${sort == 'desc'}">Price: High → Low</option>
+                        <option value="asc" th:selected="${sort == 'asc'}">Price: Low → High</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark btn-sm fw-bold flex-grow-1">Apply</button>
+                    <a th:href="@{/(view=${view}, team=${selectedTeam})}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- RESPONSIVE PLAYERS TABLE -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-uppercase small text-secondary">
+                        <tr>
+                            <th class="ps-4">Rank</th>
+                            <th>Player</th>
+                            <th>Team</th>
+                            <th>Status</th>
+                            <th>Role</th>
+                            <th>Capped</th>
+                            <th>Price</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="player, stat : ${players}">
+                            <td class="ps-4 fw-bold text-secondary" th:text="${stat.count}">1</td>
+                            <td>
+                                <a th:href="@{/player/{id}(id=${player.id})}" class="fw-bold text-dark text-decoration-none" th:text="${player.name}">Player Name</a>
+                                <span th:if="${player.overseas}" title="Overseas Player">✈️</span>
+                            </td>
+                            <td>
+                                <a th:if="${player.team != null and player.team != 'UNSOLD'}"
+                                   th:href="@{/(view='teams', team=${player.team})}"
+                                   th:text="${player.team}"
+                                   class="team-badge">MI</a>
+                                <span th:if="${player.team == null or player.team == 'UNSOLD'}" class="badge bg-secondary">UNSOLD</span>
+                            </td>
+                            <td><span class="badge bg-primary-subtle text-primary" th:text="${player.status}">New</span></td>
+                            <td th:text="${player.role}">Batter</td>
+                            <td th:text="${player.capped} ? '✓' : '-'">✓</td>
+                            <td class="fw-bold" th:text="'₹' + ${#numbers.formatDecimal(player.price, 1, 2)} + ' Cr'">₹0.00 Cr</td>
+                            <td class="text-end pe-4">
+                                <a th:href="@{/edit/{id}(id=${player.id})}" class="btn btn-outline-primary btn-sm py-0 px-2">Edit</a>
+                                <a th:href="@{/delete/{id}(id=${player.id})}" class="btn btn-outline-danger btn-sm py-0 px-2"
+                                   onclick="return confirm('Delete this player?')">Delete</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(players)}">
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                No players found matching your selection. Click <strong>+ Add Player</strong> above to add one!
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
